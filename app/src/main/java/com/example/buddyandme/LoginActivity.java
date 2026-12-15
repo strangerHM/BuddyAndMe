@@ -24,11 +24,9 @@ public class LoginActivity extends AppCompatActivity {
         TextView txtForgotPassword = findViewById(R.id.txtForgotPassword);
 
         btnLogin.setOnClickListener(v -> attemptLogin());
-        
-        txtForgotPassword.setOnClickListener(v -> {
-            // TODO: Implement password reset functionality or navigate to reset password screen
-            Toast.makeText(this, "Forgot password clicked", Toast.LENGTH_SHORT).show();
-        });
+
+        txtForgotPassword.setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, ForgotPasswordActivity.class)));
     }
 
     private void attemptLogin() {
