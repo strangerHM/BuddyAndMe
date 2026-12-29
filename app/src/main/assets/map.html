@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>BuddyAndMe Map</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        .header {
+            background: #263b59;
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .panel {
+            padding: 12px;
+            background: white;
+        }
+
+        input {
+            width: 68%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px;
+            background: #263b59;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-left: 4px;
+        }
+
+        #map {
+            width: 100%;
+            height: 68vh;
+        }
+
+        #message {
+            padding: 12px;
+            background: white;
+            color: #263b59;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .location-info {
+            background: white;
+            padding: 12px;
+            font-size: 14px;
+            color: #263b59;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .attribution {
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            background: white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    BuddyAndMe Map
+</div>
+
+<div id="searchPanel" class="panel hidden">
+
+    <input
+            type="text"
+            id="placeInput"
+            placeholder="Enter a place name">
+
+    <button onclick="searchPlace()">
+        Search
+    </button>
+
+</div>
+
+<div id="locationPanel" class="panel hidden">
+
+    <button onclick="requestLocation()">
+        Find My Current Location
+    </button>
+
+</div>
+
+<div id="map"></div>
+
+<div id="message">
+    Welcome to BuddyAndMe.
+</div>
+
+<div id="locationInfo" class="location-info hidden">
+</div>
+
+<div class="attribution">
+    Map data © OpenStreetMap contributors
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script>
+
+    // Default map position: Rawalpindi.
+    // This is only the initial map view, not the phone's GPS location.
+
+    var map = L.map('map').setView(
+        [33.5651, 73.0169],
+        12
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    var searchMarker = null;
+    var currentLocationMarker = null;
+
+    function setMode(mode) {
+
+        document.getElementById("searchPanel")
+            .classList.add("hidden");
+
+        document.getElementById("locationPanel")
+            .classList.add("hidden");
+
+        document.getElementById("locationInfo")
+            .classList.add("hidden");
+
+        if (mode === "FIND_LOCATION") {
+
+            document.getElementById("searchPanel")
+                .classList.remove("hidden");
+
+            showMessage("Enter a place name to search.");
+
+        } else if (mode === "CURRENT_LOCATION") {
+
+            document.getElementById("locationPanel")
+                .classList.remove("hidden");
+
+            showMessage("Requesting your phone's location...");
+
+        } else {
+
+            showMessage("Explore the interactive map.");
+        }
+
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 300);
+    }
+
+    function searchPlace() {
+
+        var place = document
+            .getElementById("placeInput")
+            .value.trim();
+
+        if (place === "") {
+            showMessage("Please enter a place name.");
+            return;
+        }
+
+        showMessage("Searching for " + place + "...");
+
+        Android.searchPlace(place);
+    }
+
+    function showSearchResult(latitude, longitude, placeName) {
+
+        var position = [latitude, longitude];
+
+        map.setView(position, 15);
+
+        if (searchMarker !== null) {
+            map.removeLayer(searchMarker);
+        }
+
+        searchMarker = L.marker(position)
+            .addTo(map)
+            .bindPopup(placeName)
+            .openPopup();
+
+        showMessage("Location found: " + placeName);
+
+    }
+
+    function requestLocation() {
+
+        showMessage("Finding your current location...");
+
+        Android.requestCurrentLocation();
+    }
+
+    function showCurrentLocation(latitude, longitude, accuracy) {
+
+        var position = [latitude, longitude];
+
+        map.setView(position, 16);
+
+        if (currentLocationMarker !== null) {
+            map.removeLayer(currentLocationMarker);
+        }
+
+        currentLocationMarker = L.circleMarker(position, {
+            radius: 10,
+            color: "#1565c0",
+            fillColor: "#2196f3",
+            fillOpacity: 1,
+            weight: 3
+        }).addTo(map);
+
+        currentLocationMarker.bindPopup(
+            "You are here!"
+        ).openPopup();
+
+        document.getElementById("locationInfo")
+            .classList.remove("hidden");
+
+        document.getElementById("locationInfo").innerHTML =
+            "<b>Your Current Location</b><br>" +
+            "Latitude: " + latitude.toFixed(6) + "<br>" +
+            "Longitude: " + longitude.toFixed(6) + "<br>" +
+            "Accuracy: approximately " +
+            Math.round(accuracy) + " metres";
+
+        showMessage("Your current phone location was found.");
+
+    }
+
+    function showMessage(message) {
+
+        document.getElementById("message").innerText =
+            message;
+    }
+
+</script>
+
+</body>
+</html>

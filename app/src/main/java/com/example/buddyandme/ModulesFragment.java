@@ -57,16 +57,42 @@ public class ModulesFragment extends Fragment {
         recyclerDashboard.setAdapter(new DashboardAdapter(getDashboardModules(), new DashboardAdapter.OnModuleClickListener() {
             @Override
             public void onModuleClick(DashboardModule module, View anchorView) {
-                if (module.getTitle().equals(getString(R.string.module_profile))) {
+
+                String moduleName = module.getTitle();
+
+                // PROFILE
+                if (moduleName.equals(getString(R.string.module_profile))) {
+
                     Intent intent = new Intent(getActivity(), ProfileActivity.class);
                     intent.putExtra("USER_NAME", userName);
                     intent.putExtra("USER_EMAIL", userEmail);
                     startActivity(intent);
+
+                } else if (module.getTitle().equals("Search")) {
+
+                    Intent intent = new Intent(getContext(), MapActivity.class);
+                    intent.putExtra("MAP_MODE", "FIND_LOCATION");
+                    startActivity(intent);
+
+                } else if (module.getTitle().equals("Find Location")) {
+
+                    Intent intent = new Intent(getContext(), MapActivity.class);
+                    intent.putExtra("MAP_MODE", "CURRENT_LOCATION");
+                    startActivity(intent);
+
+                } else if (module.getTitle().equals("Map View")) {
+
+                    Intent intent = new Intent(getContext(), MapActivity.class);
+                    intent.putExtra("MAP_MODE", "MAP_VIEW");
+                    startActivity(intent);
+
                 } else {
-                    showModuleToast(module.getTitle());
+
+                    Toast.makeText(getContext(),
+                            module.getTitle() + " clicked",
+                            Toast.LENGTH_SHORT).show();
                 }
             }
-
             @Override
             public void onModuleLongClick(DashboardModule module, int position, View itemView) {
                 selectedModule = module;

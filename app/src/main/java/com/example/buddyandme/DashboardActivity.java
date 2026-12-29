@@ -85,22 +85,51 @@ public class DashboardActivity extends AppCompatActivity {
         return true;
     }
 
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
         int id = item.getItemId();
+
         if (id == R.id.action_refresh) {
-            Toast.makeText(this, "Dashboard refreshed", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    this,
+                    "Dashboard refreshed",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return true;
+
         } else if (id == R.id.action_about) {
-            Toast.makeText(this, "BuddyAndMe — Location finder for friends & family", Toast.LENGTH_LONG).show();
+
+            Intent intent = new Intent(
+                    DashboardActivity.this,
+                    AboutActivity.class
+            );
+
+            startActivity(intent);
+
             return true;
+
         } else if (id == R.id.action_logout) {
-            Intent intent = new Intent(DashboardActivity.this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+            Intent intent = new Intent(
+                    DashboardActivity.this,
+                    LoginActivity.class
+            );
+
+            intent.setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
             startActivity(intent);
             finish();
+
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
 

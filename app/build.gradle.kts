@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-}
+    id("com.google.gms.google-services") }
 
 android {
     namespace = "com.example.buddyandme"
@@ -42,4 +42,10 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.drawerlayout)
     implementation(libs.viewpager2)
+    // Firebase version management
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.android.gms:play-services-location:21.4.0")
+
+// Firebase Realtime Database
+    implementation("com.google.firebase:firebase-database")
 }

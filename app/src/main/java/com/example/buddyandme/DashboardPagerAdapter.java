@@ -20,9 +20,7 @@ public class DashboardPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         if (position == 0) {
             return ModulesFragment.newInstance(userName, userEmail);
-        } else {
-            return new SavedPlacesFragment();
-        }
+        } else return new SavedPlacesFragment();
     }
 
     @Override
